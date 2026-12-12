@@ -40,8 +40,13 @@ function parseLearnerId(raw: string | string[]): number {
   if (value === undefined) {
     throw new ValidationError('Invalid learner ID: missing');
   }
+  // Digits only: Number() alone accepts '1e2' (100), '0x10' (16) and ' 1' (1).
+  if (!/^\d+$/.test(value)) {
+    throw new ValidationError(`Invalid learner ID: ${value}`);
+  }
   const learnerId = Number(value);
-  if (!Number.isInteger(learnerId) || learnerId <= 0) {
+  // isSafeInteger also rejects IDs too large to represent exactly.
+  if (!Number.isSafeInteger(learnerId) || learnerId <= 0) {
     throw new ValidationError(`Invalid learner ID: ${value}`);
   }
   return learnerId;

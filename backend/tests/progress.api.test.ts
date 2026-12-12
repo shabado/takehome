@@ -20,6 +20,27 @@ describe('GET /api/learners/:learnerId/progress', () => {
     expect(res.body.error).toMatch(/invalid learner id/i);
   });
 
+  // Number() alone would accept several of these (e.g. '1e2' → 100, '0x10' → 16).
+  it.each([
+    ['scientific notation', '1e2'],
+    ['hex', '0x10'],
+    ['leading space', '%201'],
+    ['decimal', '1.5'],
+    ['negative', '-1'],
+    ['zero', '0'],
+    ['beyond safe integer range', '99999999999999999999'],
+  ])('returns 400 for malformed learner id (%s: %s)', async (_label, id) => {
+    const res = await request(app).get(`/api/learners/${id}/progress`);
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/invalid learner id/i);
+  });
+
+  it('accepts a learner id with leading zeros', async () => {
+    const res = await request(app).get('/api/learners/01/progress');
+    expect(res.status).toBe(200);
+    expect(res.body.learnerId).toBe(1);
+  });
+
   it('returns 404 for unknown learner', async () => {
     const res = await request(app).get('/api/learners/999/progress');
     expect(res.status).toBe(404);
