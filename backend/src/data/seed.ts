@@ -37,6 +37,7 @@ export const enrollments: CourseEnrollment[] = [
     ],
     lastActivityAt: daysAgo(2),
     status: 'in_progress',
+    assessment: { passMark: 80, maxAttempts: 3, attemptsTaken: 0, highestMark: null },
   },
   {
     courseId: 'course-compliance',
@@ -48,6 +49,7 @@ export const enrollments: CourseEnrollment[] = [
     ],
     lastActivityAt: daysAgo(54), // always > STALE_DAYS (30)
     status: 'in_progress',
+    assessment: { passMark: 80, maxAttempts: 3, attemptsTaken: 1, highestMark: 65 },
   },
   {
     courseId: 'course-completed-sample',
@@ -78,6 +80,7 @@ export const enrollments: CourseEnrollment[] = [
     ],
     lastActivityAt: daysAgo(3),
     status: 'in_progress',
+    assessment: { passMark: 70, maxAttempts: 2, attemptsTaken: 2, highestMark: 60 },
   },
   {
     courseId: 'course-privacy',
