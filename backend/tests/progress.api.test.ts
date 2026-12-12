@@ -36,11 +36,7 @@ describe('GET /api/learners/:learnerId/progress', () => {
 
     const courseIds = courses.map((c: { courseId: string }) => c.courseId);
     expect(courseIds).toEqual(
-      expect.arrayContaining([
-        'course-onboarding',
-        'course-leadership',
-        'course-compliance',
-      ]),
+      expect.arrayContaining(['course-onboarding', 'course-leadership', 'course-compliance']),
     );
     expect(courseIds).not.toContain('course-completed-sample');
     expect(courseIds).not.toContain('course-not-started');
@@ -82,9 +78,7 @@ describe('GET /api/learners/:learnerId/progress', () => {
 
   it('sorts courses by lastActivityAt descending', async () => {
     const res = await request(app).get('/api/learners/1/progress');
-    const timestamps = res.body.courses.map(
-      (c: { lastActivityAt: string }) => c.lastActivityAt,
-    );
+    const timestamps = res.body.courses.map((c: { lastActivityAt: string }) => c.lastActivityAt);
 
     const sorted = [...timestamps].sort(
       (a: string, b: string) => new Date(b).getTime() - new Date(a).getTime(),

@@ -64,9 +64,7 @@ export const enrollments: CourseEnrollment[] = [
     courseId: 'course-not-started',
     title: 'Not Started Course (should not appear in API)',
     learnerId: 1,
-    lessons: [
-      { id: 'l1', title: 'Intro', completed: false },
-    ],
+    lessons: [{ id: 'l1', title: 'Intro', completed: false }],
     lastActivityAt: daysAgo(23),
     status: 'not_started',
   },
@@ -94,6 +92,4 @@ export const enrollments: CourseEnrollment[] = [
   },
 ];
 
-export const knownLearnerIds = new Set(
-  enrollments.map((enrollment) => enrollment.learnerId),
-);
+export const knownLearnerIds = new Set(enrollments.map((enrollment) => enrollment.learnerId));

@@ -1,6 +1,6 @@
 import { NotFoundError } from '../errors';
 import type { EnrollmentRepository } from '../repositories/enrollmentRepository';
-import type { CourseEnrollment, CourseProgress } from '../types';
+import { EnrollmentStatus, type CourseEnrollment, type CourseProgress } from '../types';
 
 /** Days without activity before a course is considered stale (business rule hint). */
 export const STALE_DAYS = 30;
@@ -27,7 +27,11 @@ export function createProgressService(repo: EnrollmentRepository) {
         throw new NotFoundError(`Learner ${learnerId} not found`);
       }
 
-      const enrollments = await repo.findInProgressByLearnerOrderByLastActivityDesc(learnerId);
+      const enrollments = await repo.findByLearnerAndStatusOrderByLastActivityDesc(
+        learnerId,
+        EnrollmentStatus.InProgress,
+      );
+
       return enrollments.map(toCourseProgress);
     },
   };
@@ -57,7 +61,7 @@ function toCourseProgress(enrollment: CourseEnrollment): CourseProgress {
     title: enrollment.title,
     completionPercentage: computeCompletionPercentage(enrollment),
     lastActivityAt: enrollment.lastActivityAt,
-    status: 'in_progress',
-    // TODO: isStale
+    status: EnrollmentStatus.InProgress,
+    isStale: isEnrollmentStale(enrollment.lastActivityAt),
   };
 }

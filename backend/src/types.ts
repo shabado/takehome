@@ -1,5 +1,12 @@
 /** Enrollment status in seed data — not necessarily what the API returns. */
-export type EnrollmentStatus = 'not_started' | 'in_progress' | 'completed';
+export const EnrollmentStatus = {
+  NotStarted: 'not_started',
+  InProgress: 'in_progress',
+  Completed: 'completed',
+} as const;
+
+/** 'not_started' | 'in_progress' | 'completed' — plain string literals still assign. */
+export type EnrollmentStatus = (typeof EnrollmentStatus)[keyof typeof EnrollmentStatus];
 
 export interface Lesson {
   id: string;
@@ -24,7 +31,7 @@ export interface CourseProgress {
   title: string;
   completionPercentage: number;
   lastActivityAt: string;
-  status: 'in_progress';
+  status: typeof EnrollmentStatus.InProgress;
   /** Set when last activity is older than the stale threshold (see progressService). */
   isStale?: boolean;
 }

@@ -41,10 +41,10 @@ Returns in-progress courses for a learner.
 
 **Errors:**
 
-| Status | When |
-|--------|------|
-| 400 | Invalid learner ID (non-integer or ≤ 0) |
-| 404 | Unknown learner (not in seed data) |
+| Status | When                                    |
+| ------ | --------------------------------------- |
+| 400    | Invalid learner ID (non-integer or ≤ 0) |
+| 404    | Unknown learner (not in seed data)      |
 
 ## Your task
 
