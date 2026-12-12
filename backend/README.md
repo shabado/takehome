@@ -11,6 +11,13 @@ npm test          # several tests fail until you implement progressService
 npm run dev       # http://localhost:3001
 ```
 
+To run the compiled build instead (`npm start` runs `dist/`, so build first):
+
+```bash
+npm run build     # compiles src/ to dist/ (tests excluded, via tsconfig.build.json)
+npm start
+```
+
 ## API
 
 ### `GET /health`
@@ -33,11 +40,26 @@ Returns in-progress courses for a learner.
       "completionPercentage": 33,
       "lastActivityAt": "2026-08-22T09:15:00.000Z",
       "status": "in_progress",
-      "isStale": false
+      "isStale": false,
+      "assessment": {
+        "state": "pending",
+        "attemptsRemaining": 3,
+        "passMark": 80,
+        "highestMark": null
+      }
     }
   ]
 }
 ```
+
+**`assessment`** (optional): present only when the course has an assessment.
+
+| Field               | Meaning                                                                      |
+| ------------------- | ---------------------------------------------------------------------------- |
+| `state`             | `pending`, `retake_available`, `out_of_attempts` or `passed` (derived)        |
+| `attemptsRemaining` | Attempts left, never below 0; `null` for unlimited attempts                  |
+| `passMark`          | Score needed to pass                                                         |
+| `highestMark`       | Best score so far; `null` if not attempted yet                               |
 
 **Errors:**
 
@@ -66,7 +88,11 @@ Document non-obvious choices in your repo-root `PRODUCT.md`.
 
 - **Learner 1** — 3 in-progress, 1 completed, 1 not started (API should return 3)
 - **Learner 2** — 1 in-progress, 1 completed (API should return 1)
+- **Learner 3** — 1 completed only (API returns 200 with an empty list: demos the empty state)
 - **Learner 999** — does not exist (404)
+
+Assessments on in-progress courses: learner 1's Leadership is `pending` and Compliance is
+`retake_available`; learner 2's Safety is `out_of_attempts`.
 
 ## CORS
 
@@ -92,4 +118,4 @@ The Angular and React starters proxy `/api` to `http://localhost:3001`. Fetch:
 GET /api/learners/1/progress
 ```
 
-Learner 1 is a good default for demos; learner 2 shows a single-course case; learner 999 triggers an error state in your UI.
+Learner 1 is a good default for demos; learner 2 shows a single-course case; learner 3 shows the empty state; learner 999 triggers an error state in your UI.
