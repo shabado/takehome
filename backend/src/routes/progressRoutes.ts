@@ -1,10 +1,11 @@
 import { Router, type Request, type Response, type NextFunction } from 'express';
+import type { Analytics } from '../analytics/analytics';
 import { ValidationError } from '../errors';
 import type { ProgressService } from '../services/progressService';
 import type { LearnerProgressResponse } from '../types';
 
-/** Builds the progress router around an injected service (wired in `createApp()`). */
-export function createProgressRouter(service: ProgressService): Router {
+/** Builds the progress router around injected dependencies (wired in `createApp()`). */
+export function createProgressRouter(service: ProgressService, analytics: Analytics): Router {
   const router = Router();
 
   router.get(
@@ -26,6 +27,15 @@ export function createProgressRouter(service: ProgressService): Router {
         const courses = await service.getInProgressCourses(learnerId);
         const body: LearnerProgressResponse = { learnerId, courses };
         res.json(body);
+
+        // Only reached on success: errors jump to catch → next(error).
+        // Fire-and-forget: not awaited, and failures are logged, never thrown.
+        void analytics
+          .track({
+            name: 'course_progress_viewed',
+            properties: { learnerId },
+          })
+          .catch((error: unknown) => console.error('Analytics event failed', error));
       } catch (error) {
         next(error);
       }

@@ -1,5 +1,6 @@
 import express, { type Request, type Response, type NextFunction } from 'express';
 import cors from 'cors';
+import { NoopAnalytics, type Analytics } from './analytics/analytics';
 import { AppError } from './errors';
 import {
   InMemoryEnrollmentRepository,
@@ -24,6 +25,8 @@ declare module 'express-serve-static-core' {
 export interface AppDependencies {
   /** Defaults to the in-memory seed-backed repository. */
   enrollmentRepository?: EnrollmentRepository;
+  /** Defaults to no-op; index.ts passes ConsoleAnalytics. */
+  analytics?: Analytics;
 }
 
 /**
@@ -34,6 +37,7 @@ export interface AppDependencies {
 export function createApp(deps: AppDependencies = {}) {
   const enrollmentRepository = deps.enrollmentRepository ?? new InMemoryEnrollmentRepository();
   const progressService = createProgressService(enrollmentRepository);
+  const analytics = deps.analytics ?? new NoopAnalytics();
 
   const app = express();
 
@@ -52,7 +56,7 @@ export function createApp(deps: AppDependencies = {}) {
     res.json({ status: 'ok' });
   });
 
-  app.use('/api', createProgressRouter(progressService));
+  app.use('/api', createProgressRouter(progressService, analytics));
 
   app.use((_req: Request, res: Response) => {
     res.status(404).json({ error: 'Not found' });
