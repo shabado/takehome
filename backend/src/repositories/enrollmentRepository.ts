@@ -24,6 +24,8 @@ export class InMemoryEnrollmentRepository implements EnrollmentRepository {
       meaning that the existence of a learner would be external data?). A simple solution would be to have a separate learner repo
       assuming this service did have responsibility there, but have left this for now to keep the scope down,
       since current behaviour already satisfies the 404 the tests and spec require.
+      Given the user story is : As a learner, I want to see my in-progress courses with completion status and last activity, so I can quickly pick up where I left off.
+      we could probably just use the auth as we would know an authenticated user exists. Would mean changing the API as we'd want to remove the route param
   */
   async learnerExists(learnerId: number): Promise<boolean> {
     return this.data.some((enrollment) => enrollment.learnerId === learnerId);

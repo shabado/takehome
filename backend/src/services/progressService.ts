@@ -1,6 +1,13 @@
 import { NotFoundError } from '../errors';
 import type { EnrollmentRepository } from '../repositories/enrollmentRepository';
-import { EnrollmentStatus, type CourseEnrollment, type CourseProgress } from '../types';
+import {
+  AssessmentState,
+  EnrollmentStatus,
+  type Assessment,
+  type AssessmentProgress,
+  type CourseEnrollment,
+  type CourseProgress,
+} from '../types';
 
 /** Days without activity before a course is considered stale (business rule hint). */
 export const STALE_DAYS = 30;
@@ -54,8 +61,31 @@ export function isEnrollmentStale(lastActivityAt: string, now: Date = new Date()
   return diffDays > STALE_DAYS;
 }
 
+export function deriveAssessmentProgress(assessment: Assessment): AssessmentProgress {
+  const { passMark, maxAttempts, attemptsTaken, highestMark } = assessment;
+
+  const attemptsRemaining = maxAttempts === null ? null : Math.max(0, maxAttempts - attemptsTaken);
+  const details = { attemptsRemaining, passMark, highestMark };
+
+  if (highestMark !== null && highestMark >= passMark) {
+    return { state: AssessmentState.Passed, ...details };
+  }
+
+  if (attemptsTaken === 0) {
+    return { state: AssessmentState.Pending, ...details };
+  }
+
+  if (attemptsRemaining === 0) {
+    return { state: AssessmentState.OutOfAttempts, ...details };
+  }
+
+  return { state: AssessmentState.RetakeAvailable, ...details };
+}
+
 /** Maps a raw enrollment to the API response shape. */
 function toCourseProgress(enrollment: CourseEnrollment): CourseProgress {
+  const assessment = enrollment.assessment && deriveAssessmentProgress(enrollment.assessment);
+
   return {
     courseId: enrollment.courseId,
     title: enrollment.title,
@@ -63,5 +93,6 @@ function toCourseProgress(enrollment: CourseEnrollment): CourseProgress {
     lastActivityAt: enrollment.lastActivityAt,
     status: EnrollmentStatus.InProgress,
     isStale: isEnrollmentStale(enrollment.lastActivityAt),
+    ...(assessment && { assessment }),
   };
 }
