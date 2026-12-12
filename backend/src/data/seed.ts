@@ -93,6 +93,18 @@ export const enrollments: CourseEnrollment[] = [
     lastActivityAt: daysAgo(106),
     status: 'completed',
   },
+  // Learner 3 exists but has nothing in progress → 200 with an empty list (demos the empty state)
+  {
+    courseId: 'course-code-of-conduct',
+    title: 'Code of Conduct',
+    learnerId: 3,
+    lessons: [
+      { id: 'l1', title: 'Our values', completed: true },
+      { id: 'l2', title: 'Speaking up', completed: true },
+    ],
+    lastActivityAt: daysAgo(12),
+    status: 'completed',
+  },
 ];
 
 export const knownLearnerIds = new Set(enrollments.map((enrollment) => enrollment.learnerId));

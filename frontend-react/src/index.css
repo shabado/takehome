@@ -46,23 +46,86 @@ h1 {
   padding: 1rem 1.1rem;
 }
 
+.course-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
 .course h2 {
-  margin: 0 0 0.35rem;
+  margin: 0;
   font-size: 1.05rem;
 }
 
-.meta {
-  margin: 0;
-  color: #57534e;
-  font-size: 0.88rem;
-}
-
 .badge {
-  display: inline-block;
-  margin-top: 0.65rem;
+  flex-shrink: 0;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
   font-size: 0.72rem;
   font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #a16207;
+  white-space: nowrap;
+}
+
+.course-details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1rem;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.course-details dt {
+  color: #78716c;
+}
+
+.course-details dd {
+  margin: 0;
+}
+
+.assessment-status {
+  display: block;
+  font-weight: 600;
+}
+
+.assessment-status--retake_available {
+  color: #c2410c;
+}
+
+.assessment-status--out_of_attempts {
+  color: #b91c1c;
+}
+
+.assessment-status--passed {
+  color: #15803d;
+}
+
+.assessment-detail {
+  display: block;
+  color: #57534e;
+  font-size: 0.85rem;
+}
+
+.learner-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0.75rem 0 1rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: #57534e;
+}
+
+.learner-picker select {
+  max-width: 22rem;
+  padding: 0.4rem 0.5rem;
+  font: inherit;
+  font-weight: 400;
+  color: #1c1917;
+  background: #fffcf8;
+  border: 1px solid #e7e0d8;
+  border-radius: 6px;
 }
